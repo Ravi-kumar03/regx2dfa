@@ -22,7 +22,7 @@ const NODE_COLORS = {
     'parse-tree': { bg: '#faf5ff', border: '#c026d3', highlight: '#e879f9', font: '#4a044e' },
     'nfa': { bg: '#ecfeff', border: '#0891b2', highlight: '#22d3ee', font: '#164e63' },
     'dfa': { bg: '#ecfdf5', border: '#059669', highlight: '#34d399', font: '#064e3b' },
-    'min-dfa': { bg: '#fffbeb', border: '#d97706', highlight: '#fbbf24', font: '#78350f' },
+    'min-dfa': { bg: '#eff6ff', border: '#2563eb', highlight: '#3b82f6', font: '#1e3a8a' },
 };
 
 const ALGORITHM_INFO = {
@@ -489,7 +489,7 @@ function renderParseTree(ast) {
         interaction: { dragNodes: true, zoomView: false, dragView: true }
     };
     currentNetwork = new vis.Network(container, data, options);
-    currentNetwork.fit({ animation: { duration: 400, easingFunction: 'easeInOutQuad' }, maxZoomLevel: 2.5 });
+    currentNetwork.fit({ maxZoomLevel: 2.5 });
 }
 
 function buildAutomataGraph(statesData, startId, isNFA, colorScheme) {
@@ -526,9 +526,9 @@ function buildAutomataGraph(statesData, startId, isNFA, colorScheme) {
 
         const borderW = isAccept ? 5 : 2;
         const bgColor = isAccept
-            ? '#fffdf5'
+            ? '#eff6ff'
             : colorScheme.bg;
-        const borderColor = isAccept ? '#d97706' : colorScheme.border;
+        const borderColor = isAccept ? '#2563eb' : colorScheme.border;
 
         let title = '';
         if (state.nfaStateIds && !isNFA) {
@@ -632,7 +632,7 @@ function renderAutomata(statesData, startId, isNFA, colorKey) {
     currentNetwork = new vis.Network(container, data, options);
     currentNetwork.once('stabilizationIterationsDone', () => {
         currentNetwork.setOptions({ physics: { enabled: false } });
-        currentNetwork.fit({ animation: { duration: 500, easingFunction: 'easeInOutQuad' }, maxZoomLevel: 2.0, minZoomLevel: 0.3 });
+        currentNetwork.fit({ maxZoomLevel: 2.0, minZoomLevel: 0.3 });
     });
 }
 
