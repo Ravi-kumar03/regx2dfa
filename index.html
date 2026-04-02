@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regex → Minimized DFA Simulator | Theory of Computation</title>
+    <meta name="description" content="Interactive simulator converting Regular Expressions to Minimized DFA via Thompson's Construction, Subset Construction, and Hopcroft's Minimization.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-content">
+            <div class="header-icon">⚙</div>
+            <h1><span class="gradient-text">Regex → Minimized DFA</span></h1>
+            <p class="header-subtitle">Conversion Simulator</p>
+            <p class="header-desc">Thompson's Construction &bull; Subset Construction &bull; Hopcroft's Minimization</p>
+        </div>
+    </header>
+
+    <!-- Input Section -->
+    <section id="input-section">
+        <div class="input-container">
+            <div class="input-wrapper">
+                <label for="regex-input">Enter Regular Expression</label>
+                <p class="input-hint">Supported: <code>a-z 0-9</code> literals, <code>|</code> union, <code>*</code> star, <code>+</code> plus, <code>?</code> optional, <code>()</code> grouping</p>
+                <div class="input-row">
+                    <input type="text" id="regex-input" placeholder="e.g. (a|b)*abb" autocomplete="off" spellcheck="false">
+                    <button id="convert-btn" class="btn-primary">
+                        <span class="btn-icon">⚡</span> Convert
+                    </button>
+                    <div class="dropdown-wrapper">
+                        <button id="examples-btn" class="btn-secondary">
+                            Examples <span class="arrow">▾</span>
+                        </button>
+                        <div id="examples-dropdown" class="dropdown-menu"></div>
+                    </div>
+                </div>
+                <div id="regex-error" class="error-msg hidden"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main id="main-content" class="hidden">
+        <!-- Step Navigator -->
+        <nav id="step-nav">
+            <button class="step-tab active" data-step="parse-tree" id="tab-parse-tree">
+                <span class="step-number">1</span>
+                <span class="step-label">Parse Tree</span>
+            </button>
+            <div class="step-connector"><div class="connector-line"></div><span class="connector-arrow">›</span></div>
+            <button class="step-tab" data-step="nfa" id="tab-nfa">
+                <span class="step-number">2</span>
+                <span class="step-label">ε-NFA</span>
+            </button>
+            <div class="step-connector"><div class="connector-line"></div><span class="connector-arrow">›</span></div>
+            <button class="step-tab" data-step="dfa" id="tab-dfa">
+                <span class="step-number">3</span>
+                <span class="step-label">DFA</span>
+            </button>
+            <div class="step-connector"><div class="connector-line"></div><span class="connector-arrow">›</span></div>
+            <button class="step-tab" data-step="min-dfa" id="tab-min-dfa">
+                <span class="step-number">4</span>
+                <span class="step-label">Min-DFA</span>
+            </button>
+        </nav>
+
+        <!-- Visualization Area -->
+        <div id="viz-area">
+            <div id="viz-panel">
+                <div class="panel-header">
+                    <h2 id="viz-title">Parse Tree</h2>
+                    <div class="panel-badges">
+                        <span id="states-badge" class="badge hidden">0 states</span>
+                        <span id="transitions-badge" class="badge hidden">0 transitions</span>
+                    </div>
+                    <div class="panel-actions">
+                        <button id="zoom-toggle-btn" class="zoom-toggle-btn" title="Toggle scroll zoom">🔍 Zoom</button>
+                        <button id="fit-btn" class="icon-btn" title="Fit to view">⊞</button>
+                    </div>
+                </div>
+                <div id="graph-container"></div>
+                <div id="graph-legend" class="hidden">
+                    <span class="legend-item"><span class="legend-dot start"></span> Start</span>
+                    <span class="legend-item"><span class="legend-dot accept"></span> Accept</span>
+                    <span class="legend-item"><span class="legend-line dashed"></span> ε-transition</span>
+                </div>
+            </div>
+
+            <div id="info-panel">
+                <div class="info-tabs">
+                    <button class="info-tab active" data-info="table" id="info-tab-table">Transition Table</button>
+                    <button class="info-tab" data-info="algorithm" id="info-tab-algo">Algorithm</button>
+                </div>
+                <div id="info-content">
+                    <div id="table-content" class="info-pane active"></div>
+                    <div id="algorithm-content" class="info-pane"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- String Tester -->
+        <section id="string-tester">
+            <h3>🧪 String Tester</h3>
+            <p class="tester-hint">Test whether a string is accepted or rejected by the minimized DFA</p>
+            <div class="tester-row">
+                <input type="text" id="test-string" placeholder="Enter a string to test…" autocomplete="off" spellcheck="false">
+                <button id="test-btn" class="btn-primary">
+                    <span class="btn-icon">▶</span> Test
+                </button>
+                <button id="trace-btn" class="btn-secondary">
+                    <span class="btn-icon">⏩</span> Trace
+                </button>
+                <button id="stop-trace-btn" class="btn-danger hidden">
+                    <span class="btn-icon">⏹</span> Stop
+                </button>
+            </div>
+            <div id="test-result" class="hidden"></div>
+            <div id="trace-display" class="hidden"></div>
+        </section>
+
+        <!-- Stats Summary -->
+        <section id="stats-section">
+            <h3>📊 Conversion Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-card" id="stat-nfa">
+                    <div class="stat-label">ε-NFA</div>
+                    <div class="stat-value" id="stat-nfa-states">-</div>
+                    <div class="stat-sub">states</div>
+                </div>
+                <div class="stat-arrow">→</div>
+                <div class="stat-card" id="stat-dfa">
+                    <div class="stat-label">DFA</div>
+                    <div class="stat-value" id="stat-dfa-states">-</div>
+                    <div class="stat-sub">states</div>
+                </div>
+                <div class="stat-arrow">→</div>
+                <div class="stat-card" id="stat-min">
+                    <div class="stat-label">Min-DFA</div>
+                    <div class="stat-value" id="stat-min-states">-</div>
+                    <div class="stat-sub">states</div>
+                </div>
+                <div class="stat-card highlight" id="stat-reduction">
+                    <div class="stat-label">Reduction</div>
+                    <div class="stat-value" id="stat-reduction-val">-</div>
+                    <div class="stat-sub">fewer states</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer id="app-footer">
+        <p>Theory of Computation — Regular Expression to Minimized DFA Conversion Simulator</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
